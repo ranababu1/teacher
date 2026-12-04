@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +24,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settingsValue = ref.watch(settingsControllerProvider);
+    final isIOS = defaultTargetPlatform == TargetPlatform.iOS;
 
     return Scaffold(
       appBar: GlassAppBar(title: const Text('Settings')),
@@ -234,17 +236,21 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               _SectionCard(
-                title: 'Privacy, Ads & Crash Reports',
+                // Ads run on Android only, so iOS never mentions them.
+                title: isIOS
+                    ? 'Privacy & Crash Reports'
+                    : 'Privacy, Ads & Crash Reports',
                 children: [
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Share crash reports'),
-                    subtitle: const Text(
+                    subtitle: Text(
                       'Helps fix bugs. If the app crashes, a report goes to '
                       'Firebase Crashlytics with the error details, device '
                       'model, OS and app version, and a random ID for this '
                       'install. No name, email or account. You can turn '
-                      'this off at any time. Ads keep the app free.',
+                      'this off at any time.'
+                      '${isIOS ? '' : ' Ads keep the app free.'}',
                     ),
                     value: settings.crashReportsEnabled,
                     onChanged: (value) => ref
